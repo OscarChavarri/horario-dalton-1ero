@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Horario Dalton 1ERO — Danna Sofía 2026</title>
+<style>
+  :root{--azul:#1a237e;--azul2:#0d1457;--hdr:#BFE6F4;--gris:#D8D8D8;--borde:#999}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Arial,sans-serif;background:#f4f6fb;min-height:100vh}
+  .page{max-width:920px;margin:0 auto;padding:16px 12px 40px}
+  .title-bar{background:var(--azul);color:#fff;text-align:center;padding:10px 12px;font-size:14px;font-weight:700;letter-spacing:.06em;border-radius:4px 4px 0 0}
+  .subtitle{font-size:10px;font-weight:400;opacity:.8;margin-top:2px}
+  .week-nav{display:flex;align-items:center;gap:8px;margin:10px 0 8px;flex-wrap:wrap}
+  .nav-btn{font-size:11px;padding:5px 12px;border:1px solid var(--azul);border-radius:3px;background:var(--azul);color:#fff;cursor:pointer;font-weight:600}
+  .nav-btn:hover{background:var(--azul2)}
+  .nav-btn:disabled{opacity:.3;cursor:default}
+  .week-label{flex:1;text-align:center}
+  .week-range{font-size:12px;font-weight:700;color:var(--azul)}
+  .week-sub{font-size:10px;color:#666}
+  .week-badge{font-size:9px;padding:2px 7px;border-radius:10px;background:var(--azul);color:#fff;font-weight:700;display:none}
+  .status-bar{margin:6px 0;padding:8px 12px;border-radius:3px;font-size:11px;display:none;line-height:1.5}
+  .status-bar.info{display:block;background:#e3f2fd;border-left:3px solid #1565c0;color:#1565c0}
+  .status-bar.ok{display:block;background:#e8f5e9;border-left:3px solid #2e7d32;color:#1b5e20}
+  .status-bar.warn{display:block;background:#fff3e0;border-left:3px solid #e65100;color:#6d3a00}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;border:1.5px solid var(--borde);min-width:520px}
+  th{background:var(--hdr);color:#000;padding:7px 4px;font-weight:700;font-size:11px;border:1px solid var(--borde);text-align:center}
+  th.hth{background:var(--gris)}
+  td{border:1px solid var(--borde);padding:0;vertical-align:top}
+  .tc{padding:5px 5px;font-size:10px;text-align:center;background:var(--gris);white-space:nowrap;font-weight:600;color:#222;border-right:1.5px solid var(--borde)}
+  .hn{font-size:12px;font-weight:700;color:#000;display:block}
+  .rr td{background:var(--gris);padding:4px 8px;font-size:10px;font-weight:600;color:#444;text-align:center;border:1px solid var(--borde)}
+  .rr .tc{background:#c0c0c0}
+  .cc{padding:5px 4px 5px;min-height:52px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;transition:filter .12s}
+  .cc:hover{filter:brightness(.85)}
+  .cn{font-weight:700;font-size:10px;line-height:1.25;text-transform:uppercase}
+  .cp{font-size:9px;margin-top:2px;opacity:.85}
+  .sr{display:flex;justify-content:flex-end;margin-top:4px}
+  .ck{width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;flex-shrink:0}
+  .cy{background:rgba(255,255,255,.9);color:#1a6b30}
+  .cn2{background:rgba(0,0,0,.2);color:rgba(255,255,255,.65)}
+  .legend{display:flex;gap:14px;margin-top:8px;font-size:10px;color:#555;flex-wrap:wrap}
+  .li{display:flex;align-items:center;gap:4px}
+  .ld{width:13px;height:13px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:900}
+  .ly{background:#c8e6c9;color:#1a6b30}
+  .ln{background:#ddd;color:#888}
+  .panel{margin-top:10px;border:1.5px solid var(--azul);border-radius:4px;background:#fff;padding:12px 14px;display:none}
+  .panel.vis{display:block}
+  .ph{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+  .pt{font-size:13px;font-weight:700;text-transform:uppercase}
+  .psd{font-size:11px;color:#555;margin-top:2px}
+  .xb{font-size:11px;cursor:pointer;padding:2px 8px;border:1px solid var(--azul);border-radius:3px;background:#fff;color:var(--azul);font-weight:700}
+  .xb:hover{background:#e8eaf6}
+  .mf{border-radius:3px;padding:10px 12px;font-size:12px;line-height:1.6;margin-bottom:8px}
+  .mok{background:#e8f5e9;border-left:3px solid #2e7d32;color:#1b5e20}
+  .mno{background:#f3f3f3;border-left:3px solid #aaa;color:#555}
+  .swb{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:7px 12px;border:1px solid var(--azul);border-radius:3px;background:var(--azul);color:#fff;font-size:11px;font-weight:700;text-decoration:none}
+  .swb:hover{background:var(--azul2)}
+  .otros-sec{margin-top:14px}
+  .otros-title{font-size:11px;font-weight:700;color:var(--azul);text-transform:uppercase;letter-spacing:.04em;padding:7px 10px;background:#e8eaf6;border-radius:3px 3px 0 0;border:1px solid #c5cae9;border-bottom:none;display:flex;align-items:center;justify-content:space-between}
+  .ocount{font-size:10px;background:var(--azul);color:#fff;padding:1px 8px;border-radius:10px;font-weight:700}
+  .otros-empty{font-size:11px;color:#888;padding:12px;border:1px solid #c5cae9;border-radius:0 0 3px 3px;background:#fafafa}
+  .mail-row{border:1px solid #c5cae9;border-top:none;background:#fff}
+  .mail-row:last-child{border-radius:0 0 3px 3px}
+  .mail-hdr{display:flex;align-items:center;gap:7px;padding:8px 10px;cursor:pointer;transition:background .12s}
+  .mail-hdr:hover{background:#f0f2ff}
+  .mail-date{font-size:10px;color:#888;white-space:nowrap;min-width:74px}
+  .mail-subj{font-size:11px;font-weight:600;color:var(--azul);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mail-arr{font-size:13px;color:#aaa;transition:transform .2s;flex-shrink:0}
+  .mail-arr.open{transform:rotate(90deg)}
+  .mail-body{display:none;padding:10px 12px 12px;font-size:11px;color:#333;line-height:1.65;border-top:1px solid #e8eaf6;background:#fafbff}
+  .mail-body.vis{display:block}
+  .tag{font-size:9px;padding:1px 5px;border-radius:2px;font-weight:700;flex-shrink:0;white-space:nowrap}
+  .tag-com{background:#dbeafe;color:#1e3a8a}
+  .tag-av{background:#fef3c7;color:#78350f}
+  .tag-rec{background:#e0f2f1;color:#00695c}
+  .tag-adj{background:#f3e8ff;color:#6b21a8}
+  .spin-dark{display:inline-block;width:11px;height:11px;border:2px solid #c5cae9;border-top-color:var(--azul);border-radius:50%;animation:sp .7s linear infinite;vertical-align:middle}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .updated-ts{font-size:9px;color:#aaa;margin-top:4px;text-align:center}
+  .footer{margin-top:20px;text-align:center;font-size:10px;color:#aaa}
+  @media(max-width:600px){
+    th,.tc{font-size:9px;padding:4px 2px}
+    .cn{font-size:9px}
+    .cp{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="title-bar">
+    HORARIO 1° II PRIMARIA 2026
+    <div class="subtitle">I.E.P. Dalton · Danna Sofía Chavarri García</div>
+  </div>
+
+  <div class="week-nav">
+    <button class="nav-btn" id="bp" onclick="changeWeek(-1)">← anterior</button>
+    <div class="week-label">
+      <div class="week-range" id="wr"></div>
+      <div class="week-sub" id="ws"></div>
+    </div>
+    <span class="week-badge" id="wn">Semana actual</span>
+    <button class="nav-btn" id="bn" onclick="changeWeek(1)">siguiente →</button>
+  </div>
+
+  <div class="status-bar" id="sbar"></div>
+  <div class="updated-ts" id="uts"></div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th class="hth" style="width:70px">HORA</th>
+        <th>LUNES</th><th>MARTES</th><th>MIÉRCOLES</th><th>JUEVES</th><th>VIERNES</th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="legend">
+    <div class="li"><div class="ld ly">✓</div> Correo del colegio esta semana</div>
+    <div class="li"><div class="ld ln">✗</div> Sin correo aún</div>
+  </div>
+
+  <div class="panel" id="panel">
+    <div class="ph">
+      <div><div class="pt" id="pt"></div><div class="psd" id="psd"></div></div>
+      <button class="xb" onclick="closePanel()">✕</button>
+    </div>
+    <div id="pb"></div>
+  </div>
+
+  <div class="otros-sec" id="otros-sec"></div>
+  <div class="footer">I.E.P. Dalton · 1° II Primaria 2026 · Materiales en SieWeb cada jueves 8:00 pm</div>
+</div>
+
+<script>
+const H=[
+  {h:"07:55",h2:"08:40",n:"1°",s:[
+    {c:"TUTORÍA",p:"Martha Nuñez",bg:"#000080",fg:"#fff"},
+    {c:"COMUNICACIÓN",p:"Julia Caldas",bg:"#FFFF00",fg:"#000"},
+    {c:"MATEMÁTICA",p:"Martha Nuñez",bg:"#FF0000",fg:"#fff"},
+    {c:"TUTORÍA",p:"Martha Nuñez",bg:"#000080",fg:"#fff"},
+    {c:"CALIGRAFÍA",p:"Milagros Lino",bg:"#D3FF00",fg:"#000"},
+  ]},
+  {h:"08:40",h2:"09:25",n:"2°",s:[
+    {c:"LECTO-ESCRITURA",p:"Julia Caldas",bg:"#0F13C4",fg:"#fff"},
+    {c:"COMUNICACIÓN",p:"Julia Caldas",bg:"#FFFF00",fg:"#000"},
+    {c:"MATEMÁTICA",p:"Martha Nuñez",bg:"#FF0000",fg:"#fff"},
+    {c:"P. SOCIAL",p:"Martha Nuñez",bg:"#803F00",fg:"#fff"},
+    {c:"RELIGIÓN",p:"Milagros Lino",bg:"#00AFEF",fg:"#000"},
+  ]},
+  {h:"09:25",h2:"10:10",n:"3°",s:[
+    {c:"ARTE",p:"Susana Velasquez",bg:"#FF8000",fg:"#fff"},
+    {c:"COMPUTACIÓN",p:"Robert Meza",bg:"#000000",fg:"#fff"},
+    {c:"COMPUTACIÓN",p:"Robert Meza",bg:"#000000",fg:"#fff"},
+    {c:"LECTO-ESCRITURA",p:"Julia Caldas",bg:"#0F13C4",fg:"#fff"},
+    {c:"INGLÉS",p:"Aby Dioses",bg:"#8936D1",fg:"#fff"},
+  ]},
+  {h:"10:10",h2:"10:25",receso:"REFRIGERIO / DESCANSO"},
+  {h:"10:25",h2:"11:10",n:"4°",s:[
+    {c:"INGLÉS",p:"Aby Dioses",bg:"#8936D1",fg:"#fff"},
+    {c:"INGLÉS",p:"Aby Dioses",bg:"#8936D1",fg:"#fff"},
+    {c:"P. SOCIAL",p:"Martha Nuñez",bg:"#803F00",fg:"#fff"},
+    {c:"LECTO-ESCRITURA",p:"Julia Caldas",bg:"#0F13C4",fg:"#fff"},
+    {c:"INGLÉS",p:"Aby Dioses",bg:"#8936D1",fg:"#fff"},
+  ]},
+  {h:"11:10",h2:"11:55",n:"5°",s:[
+    {c:"COMUNICACIÓN",p:"Julia Caldas",bg:"#FFFF00",fg:"#000"},
+    {c:"P. SOCIAL",p:"Martha Nuñez",bg:"#803F00",fg:"#fff"},
+    {c:"CIENCIA Y TECN",p:"Nancy Díaz",bg:"#008000",fg:"#fff"},
+    {c:"INGLÉS",p:"Aby Dioses",bg:"#8936D1",fg:"#fff"},
+    {c:"RAZ. VERBAL",p:"Julia Caldas",bg:"#FFFFBF",fg:"#000"},
+  ]},
+  {h:"11:55",h2:"12:40",n:"6°",s:[
+    {c:"COMUNICACIÓN",p:"Julia Caldas",bg:"#FFFF00",fg:"#000"},
+    {c:"P. SOCIAL",p:"Martha Nuñez",bg:"#803F00",fg:"#fff"},
+    {c:"CIENCIA Y TECN",p:"Nancy Díaz",bg:"#008000",fg:"#fff"},
+    {c:"MATEMÁTICA",p:"Martha Nuñez",bg:"#FF0000",fg:"#fff"},
+    {c:"MATEMÁTICA",p:"Martha Nuñez",bg:"#FF0000",fg:"#fff"},
+  ]},
+  {h:"12:40",h2:"01:25",receso:"USO DE SS.HH / LAVADO DE MANOS"},
+  {h:"01:25",h2:"02:10",n:"7°",s:[
+    {c:"MATEMÁTICA",p:"Martha Nuñez",bg:"#FF0000",fg:"#fff"},
+    {c:"P. LECTOR",p:"Ana Calle",bg:"#A7834B",fg:"#fff"},
+    {c:"ED. FÍSICA",p:"Jean Pierre Castro",bg:"#D8D8D8",fg:"#000"},
+    {c:"CIENCIA Y TECN",p:"Nancy Díaz",bg:"#008000",fg:"#fff"},
+    {c:"MATEMÁTICA",p:"Martha Nuñez",bg:"#FF0000",fg:"#fff"},
+  ]},
+  {h:"02:10",h2:"02:55",n:"8°",s:[
+    {c:"MATEMÁTICA",p:"Martha Nuñez",bg:"#FF0000",fg:"#fff"},
+    {c:"INGLÉS",p:"Aby Dioses",bg:"#8936D1",fg:"#fff"},
+    {c:"ARTE",p:"Susana Velasquez",bg:"#FF8000",fg:"#fff"},
+    {c:"CIENCIA Y TECN",p:"Nancy Díaz",bg:"#008000",fg:"#fff"},
+    {c:"ED. FÍSICA",p:"Jean Pierre Castro",bg:"#008000",fg:"#fff"},
+  ]},
+];
+
+// Cache en memoria para esta sesión
+const cache={};
+
+function getMon(d){const r=new Date(d);r.setHours(0,0,0,0);const day=r.getDay();r.setDate(r.getDate()+(day===0?-6:1-day));return r;}
+function addDays(d,n){const r=new Date(d);r.setDate(r.getDate()+n);return r;}
+function fmt(d){return d.toLocaleDateString('es-PE',{day:'numeric',month:'short'});}
+function fmtL(d){return d.toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long'});}
+function iso(d){return d.toISOString().slice(0,10);}
+
+const today=new Date();today.setHours(0,0,0,0);
+const tMon=getMon(today);
+let cur=getMon(today),wOff=0;
+
+function data(){return cache[iso(cur)]||null;}
+function hasMail(c){const d=data();return!!(d&&d.cursos&&d.cursos[c]);}
+
+function setStatus(type,msg){
+  const el=document.getElementById('sbar');
+  el.className='status-bar'+(type?' '+type:'');
+  el.innerHTML=msg;
+}
+
+function updateNav(){
+  const fri=addDays(cur,4);
+  document.getElementById('wr').textContent=`Semana del ${fmt(cur)} al ${fmt(fri)}`;
+  const isCur=cur.getTime()===tMon.getTime();
+  document.getElementById('wn').style.display=isCur?'inline-block':'none';
+  document.getElementById('ws').textContent=isCur?`Hoy ${fmtL(today)}`:(cur<tMon?'Semana pasada':'Próxima semana');
+  document.getElementById('bp').disabled=wOff<=-10;
+  document.getElementById('bn').disabled=wOff>=8;
+}
+
+async function loadWeek(){
+  const key=iso(cur);
+  if(cache[key]){renderTable();renderOtros();showTs(cache[key]._savedAt);return;}
+  setStatus('info','<span class="spin-dark"></span> Cargando datos...');
+  try{
+    const r=await fetch(`/api/get-week?week=${key}`);
+    const json=await r.json();
+    if(json.found&&json.data){
+      cache[key]=json.data;
+      renderTable();renderOtros();
+      showTs(json.data._savedAt);
+      setStatus('','');
+    } else {
+      cache[key]=null;
+      renderTable();renderOtros();
+      setStatus('warn','Sin datos para esta semana. La mamá de Danna actualizará el jueves o viernes desde Claude.');
+    }
+  }catch(e){
+    setStatus('warn','No se pudo cargar. Verifica tu conexión.');
+  }
+}
+
+function showTs(ts){
+  const el=document.getElementById('uts');
+  if(!ts){el.textContent='';return;}
+  const d=new Date(ts);
+  el.textContent=`Última actualización: ${d.toLocaleDateString('es-PE',{weekday:'short',day:'numeric',month:'short'})} ${d.toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'})}`;
+}
+
+function changeWeek(d){
+  wOff+=d;cur=addDays(tMon,wOff*7);
+  closePanel();updateNav();loadWeek();
+}
+
+function renderTable(){
+  const tb=document.getElementById('tbody');tb.innerHTML='';
+  H.forEach(row=>{
+    const tr=document.createElement('tr');
+    if(row.receso){
+      tr.className='rr';
+      tr.innerHTML=`<td class="tc">${row.h}<br><span style="font-size:9px;color:#555">${row.h2}</span></td><td colspan="5">${row.receso}</td>`;
+    } else {
+      let html=`<td class="tc">${row.h}<br><span style="font-size:9px;color:#555">${row.h2}</span><br><span class="hn">${row.n}</span></td>`;
+      row.s.forEach(s=>{
+        const ok=hasMail(s.c);
+        const esc=s.c.replace(/'/g,"\\'");
+        const escp=s.p.replace(/'/g,"\\'");
+        html+=`<td style="background:${s.bg}"><div class="cc" onclick="openPanel('${esc}','${escp}','${s.bg}')" style="color:${s.fg}">
+          <div><div class="cn">${s.c}</div><div class="cp">${s.p}</div></div>
+          <div class="sr"><div class="ck ${ok?'cy':'cn2'}">${ok?'✓':'✗'}</div></div>
+        </div></td>`;
+      });
+      tr.innerHTML=html;
+    }
+    tb.appendChild(tr);
+  });
+}
+
+function openPanel(curso,prof,bg){
+  const fri=addDays(cur,4);
+  document.getElementById('pt').textContent=curso;
+  document.getElementById('pt').style.color=bg;
+  document.getElementById('psd').textContent=`${prof} · ${fmt(cur)} – ${fmt(fri)}`;
+  const d=data();
+  const det=d&&d.cursos&&d.cursos[curso]?d.cursos[curso]:null;
+  document.getElementById('pb').innerHTML=det
+    ?`<div class="mf mok"><strong>✓ Hay correo del colegio esta semana</strong><br>
+        <strong>Asunto:</strong> ${det.asunto}<br><strong>De:</strong> ${det.de}<br>
+        <strong>Fecha:</strong> ${det.fecha}<br><strong>Detalle:</strong> ${det.detalle}
+      </div><a class="swb" href="https://www.sieweb.edu.pe" target="_blank">Abrir SieWeb ↗</a>`
+    :`<div class="mf mno"><strong>✗ Sin correo para ${curso} esta semana</strong><br>
+        Los materiales se publican en SieWeb cada jueves a las 8:00 pm.</div>
+      <a class="swb" href="https://www.sieweb.edu.pe" target="_blank">Abrir SieWeb ↗</a>`;
+  document.getElementById('panel').className='panel vis';
+  document.getElementById('panel').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function closePanel(){document.getElementById('panel').className='panel';}
+
+function renderOtros(){
+  const sec=document.getElementById('otros-sec');
+  const d=data();
+  const otros=d&&d.otros?d.otros:[];
+  const fri=addDays(cur,4);
+  const titulo=`📬 Avisos del Colegio Dalton — ${fmt(cur)} al ${fmt(fri)}`;
+  if(!otros.length){
+    sec.innerHTML=`<div class="otros-title"><span>${titulo}</span></div>
+      <div class="otros-empty">Sin avisos para esta semana.</div>`;
+    return;
+  }
+  const rows=otros.map((m,i)=>`
+    <div class="mail-row">
+      <div class="mail-hdr" onclick="tog(${i})">
+        <span class="mail-date">${m.fecha}</span>
+        <span class="tag ${m.tag}">${m.tagLabel}</span>
+        <span class="mail-subj">${m.asunto}</span>
+        ${m.adj&&m.adj!=='null'?`<span class="tag tag-adj">PDF</span>`:''}
+        <span class="mail-arr" id="arr${i}">›</span>
+      </div>
+      <div class="mail-body" id="mb${i}">
+        <p>${m.cuerpo}</p>
+        ${m.adj&&m.adj!=='null'?`<p style="margin-top:6px;font-size:10px;color:#7c3aed">📎 ${m.adj}</p>`:''}
+        <a class="swb" style="margin-top:8px" href="https://www.sieweb.edu.pe" target="_blank">Ver en SieWeb ↗</a>
+      </div>
+    </div>`).join('');
+  sec.innerHTML=`<div class="otros-title"><span>${titulo}</span><span class="ocount">${otros.length}</span></div>${rows}`;
+}
+function tog(i){
+  const mb=document.getElementById('mb'+i),arr=document.getElementById('arr'+i);
+  arr.classList.toggle('open',mb.classList.toggle('vis'));
+}
+
+renderTable();updateNav();loadWeek();
+</script>
+</body>
+</html>

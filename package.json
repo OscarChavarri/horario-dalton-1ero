@@ -1,0 +1,9 @@
+{
+  "name": "horario-dalton-1ero",
+  "version": "1.0.0",
+  "description": "Horario I.E.P. Dalton 1° II Primaria 2026 — Danna Sofía",
+  "type": "module",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}
